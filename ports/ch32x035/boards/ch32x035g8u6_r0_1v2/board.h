@@ -64,5 +64,10 @@
 //--------------------------------------------------------------------+
 // USART2 TX on PA2 (header P1 pin 7, also the ROM ISP serial), 115200 8N1.
 // PB10 of the SDK examples is not broken out on this board's headers.
+#define BOARD_UART_PERIPH        USART2
+#define BOARD_UART_CLOCK_EN()    RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE)
+#define BOARD_UART_TX_PORT       GPIOA
+#define BOARD_UART_TX_PIN        GPIO_Pin_2
+#define BOARD_UART_TX_CLOCK_EN() RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE)
 
 #endif

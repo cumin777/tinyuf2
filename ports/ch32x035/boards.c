@@ -60,14 +60,14 @@ void board_init(void) {
   GPIO_Init(LED_PORT, &GPIO_InitStructure);
 
   #if CFG_TUSB_DEBUG || TUF2_LOG
-  RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE);
-  RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
+  BOARD_UART_CLOCK_EN();
+  BOARD_UART_TX_CLOCK_EN();
   GPIO_InitTypeDef usart_init = {
-    .GPIO_Pin = GPIO_Pin_2,
+    .GPIO_Pin = BOARD_UART_TX_PIN,
     .GPIO_Speed = GPIO_Speed_50MHz,
     .GPIO_Mode = GPIO_Mode_AF_PP,
   };
-  GPIO_Init(GPIOA, &usart_init);
+  GPIO_Init(BOARD_UART_TX_PORT, &usart_init);
 
   USART_InitTypeDef usart = {
     .USART_BaudRate = 115200,
@@ -77,8 +77,8 @@ void board_init(void) {
     .USART_Mode = USART_Mode_Tx,
     .USART_HardwareFlowControl = USART_HardwareFlowControl_None,
   };
-  USART_Init(USART2, &usart);
-  USART_Cmd(USART2, ENABLE);
+  USART_Init(BOARD_UART_PERIPH, &usart);
+  USART_Cmd(BOARD_UART_PERIPH, ENABLE);
   #endif
 
   __enable_irq();
@@ -94,6 +94,21 @@ void board_init2(void) {
     _board_dfu_dbl_tap[0] = 0;
   }
   RCC->RSTSCKR |= RCC_RMVF; // consume the flags for the next boot
+
+  #ifdef BUTTON_PIN
+  // Boards without a hardware RESET key (no NRST): hold the user button while
+  // powering on to enter the bootloader — leave the DFU magic behind the way
+  // the second tap of a double tap would (check_dfu_mode runs after this).
+  BUTTON_CLOCK_EN();
+  GPIO_InitTypeDef button_init = {
+    .GPIO_Pin = BUTTON_PIN,
+    .GPIO_Mode = GPIO_Mode_IPU,
+  };
+  GPIO_Init(BUTTON_PORT, &button_init);
+  if (GPIO_ReadInputDataBit(BUTTON_PORT, BUTTON_PIN) == Bit_RESET) {
+    TINYUF2_DBL_TAP_REG = DBL_TAP_MAGIC;
+  }
+  #endif
 }
 
 void board_teardown(void) {
@@ -232,8 +247,8 @@ int board_uart_write(void const* buf, int len) {
 #if CFG_TUSB_DEBUG || TUF2_LOG
   const char* bufc = (const char*) buf;
   for (int i = 0; i < len; i++) {
-    USART_SendData(USART2, *bufc++);
-    while (USART_GetFlagStatus(USART2, USART_FLAG_TXE) == RESET) {}
+    USART_SendData(BOARD_UART_PERIPH, *bufc++);
+    while (USART_GetFlagStatus(BOARD_UART_PERIPH, USART_FLAG_TXE) == RESET) {}
   }
   return len;
 #else
