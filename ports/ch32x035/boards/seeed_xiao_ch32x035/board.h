@@ -28,19 +28,20 @@
 //--------------------------------------------------------------------+
 // LED
 //--------------------------------------------------------------------+
-// User LED on PA4 (XIAO D4), high side. The WS2812 on PB8 is a follow-up:
-// board_rgb_write() stays empty in the first drop.
+// User LED (green, silkscreen D7) on PA4, active low. The WS2812 on PB8 is a
+// follow-up: board_rgb_write() stays empty in the first drop.
 #define LED_PORT         GPIOA
 #define LED_PIN          GPIO_Pin_4
-#define LED_STATE_ON     1
+#define LED_STATE_ON     0
 #define LED_CLOCK_EN()   RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE)
 
 //--------------------------------------------------------------------+
 // Button
 //--------------------------------------------------------------------+
-// The Download key doubles as the nominal reset key on PB12; there is no
-// hardware NRST, so double-tap RESET cannot be used. Hold PB12 while powering
-// on to enter the bootloader (board_init2 writes the DFU magic).
+// The nominal reset key (K1) lands on PB12; there is no hardware NRST, so
+// double-tap RESET cannot be used. Hold PB12 while powering on to enter the
+// bootloader (board_init2 writes the DFU magic). The BOOT key (K2) pulls USB
+// D+ for the ROM ISP instead and is not a user input.
 #define BUTTON_PORT        GPIOB
 #define BUTTON_PIN         GPIO_Pin_12
 #define BUTTON_STATE_ON    0 // grounded when pressed
@@ -63,7 +64,7 @@
 //--------------------------------------------------------------------+
 // UART
 //--------------------------------------------------------------------+
-// USART1 TX on PB10 (XIAO D7, the SDK default pin), 115200 8N1.
+// USART1 TX on PB10 (XIAO silkscreen D6, the SDK default pin), 115200 8N1.
 #define BOARD_UART_PERIPH        USART1
 #define BOARD_UART_CLOCK_EN()    RCC_APB2PeriphClockCmd(RCC_APB2Periph_USART1, ENABLE)
 #define BOARD_UART_TX_PORT       GPIOB
